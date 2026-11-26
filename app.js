@@ -1326,6 +1326,17 @@
   window.addEventListener('hashchange', () => { if (state.data) route(); });
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); state.installEvt = e; if (state.data && /^#\/(more)?$/.test(location.hash || '#/')) route(); });
   window.addEventListener('appinstalled', () => { state.installEvt = null; });
+  // Phone showing the "Desktop site" version of the page: say how to switch it off.
+  (function () {
+    try {
+      const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 600;
+      if (!phone || window.innerWidth < 800 || sessionStorage.getItem('hf_nodesk')) return;
+      const d = document.createElement('div'); d.id = 'deskwarn';
+      d.innerHTML = '<span>Chrome is showing the computer version. Tap the three dots at the top right and switch off <b>Desktop site</b>.</span><button type="button">OK</button>';
+      d.querySelector('button').onclick = () => { try { sessionStorage.setItem('hf_nodesk', '1'); } catch (e) {} d.remove(); };
+      document.body.insertBefore(d, document.body.firstChild);
+    } catch (e) {}
+  })();
   if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   start();
 })();
